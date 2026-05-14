@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Loja Tec - Tecnologia de Ponta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #050a15;
+      --bg-card: #0a1428;
+      --accent: #00d4ff;
+      --accent-glow: rgba(0, 212, 255, 0.4);
+      --text: #e0f2fe;
+      --text-dim: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* TELA DE LOGIN */
+    #login-screen {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #login-screen::before {
+      content: '';
+      position: absolute;
+      width: 350px; height: 350px;
+      background: var(--accent);
+      filter: blur(160px);
+      opacity: 0.1;
+    }
+
+    .login-box {
+      background: rgba(10, 20, 40, 0.85);
+      padding: 3rem;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      box-shadow: 0 0 20px var(--accent-glow);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .login-box h1 {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      text-shadow: 0 0 12px var(--accent);
+      letter-spacing: 4px;
+      font-size: 2.2rem;
+    }
+
+    .input-group { text-align: left; margin-bottom: 1.2rem; }
+    .input-group label {
+      display: block; font-size: 0.75rem; color: var(--accent);
+      text-transform: uppercase; margin-bottom: 0.5rem; letter-spacing: 1px;
+    }
+    .input-group input {
+      width: 100%; padding: 0.85rem; background: rgba(255,255,255,0.03);
+      border: 1px solid #1a3a5a; border-radius: 4px; color: #fff; outline: none;
+      transition: 0.3s;
+    }
+    .input-group input:focus { border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+
+    .btn-main {
+      width: 100%; padding: 1rem; background: transparent;
+      border: 2px solid var(--accent); color: var(--accent);
+      font-family: 'Orbitron', sans-serif; cursor: pointer;
+      transition: 0.3s; text-transform: uppercase; font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .btn-main:hover { background: var(--accent); color: var(--bg-dark); box-shadow: 0 0 25px var(--accent); }
+
+    /* TELA DA LOJA */
+    #shop-screen { display: none; }
+
+    header {
+      background: rgba(5, 10, 21, 0.98);
+      border-bottom: 2px solid var(--accent);
+      padding: 1.2rem 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    .logo-shop { font-family: 'Orbitron', sans-serif; color: var(--accent); font-size: 1.4rem; text-shadow: 0 0 8px var(--accent); }
+
+    .hero {
+      text-align: center; padding: 4rem 1rem;
+      background: linear-gradient(to bottom, #0a1428, var(--bg-dark));
+      border-bottom: 1px solid #1e293b;
+    }
+    .hero h2 { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; color: var(--accent); margin-bottom: 0.5rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2.5rem; padding: 3rem 5%; max-width: 1300px; margin: 0 auto; }
+
+    .card { background: var(--bg-card); border: 1px solid #1e293b; border-radius: 10px; overflow: hidden; transition: 0.4s; }
+    .card:hover { border-color: var(--accent); transform: translateY(-8px); box-shadow: 0 10px 30px rgba(0, 212, 255, 0.15); }
+
+    .card-img { width: 100%; height: 210px; object-fit: cover; border-bottom: 1px solid #1e293b; }
+    .card-body { padding: 1.5rem; }
+    .card-name { font-family: 'Orbitron', sans-serif; font-size: 1.1rem; margin-bottom: 12px; color: #fff; }
+    .card-desc { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.4; }
+
+    .price-tag { font-size: 1.5rem; font-weight: 700; color: #fff; }
+
+    /* Notificação Toast */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem; background: var(--accent);
+      color: var(--bg-dark); padding: 1rem 2rem; border-radius: 4px;
+      font-family: 'Orbitron', sans-serif; font-weight: bold; opacity: 0; transition: 0.5s; z-index: 1000;
+      box-shadow: 0 0 15px var(--accent);
+    }
+    #toast.show { opacity: 1; }
+
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: LOGIN -->
+  <section id="login-screen">
+    <div class="login-box">
+      <h1>LOJA_TEC</h1> 
+      <div class="input-group">
+        <label>Neural Link (E-mail)</label>
+        <input type="email" id="user-email" placeholder="acesso@tecnologia.com">
+      </div>
+      <div class="input-group">
+        <label>Security Key (Senha)</label>
+        <input type="password" id="user-pass" placeholder="••••••••">
+      </div>
+      <button class="btn-main" onclick="handleLogin()">Entrar no Sistema</button>
+    </div>
+  </section>
+
+  <!-- TELA 2: LOJA -->
+  <section id="shop-screen">
+    <header>
+      <div class="logo-shop">LOJA_TEC // HUB</div>
+      <button class="btn-main" style="width: auto; padding: 0.5rem 1.2rem; font-size: 0.8rem;" onclick="alert('Iniciando Checkout...')">
+        CARRINHO [<span id="cart-count">0</span>]
+      </button>
+    </header>
+
+    <div class="hero">
+      <h2>HARDWARE DE ELITE</h2>
+      <p style="color: var(--text-dim);">Equipamentos testados para máxima performance.</p>
+    </div>
+
+    <main class="grid" id="product-grid"></main>
+  </section>
+
+  <div id="toast"></div>
+
+  <script>
+    // Função para entrar na loja
+    function handleLogin() {
+      const email = document.getElementById('user-email').value;
+      if(!email.includes('@')) {
+        alert("Por favor, insira um e-mail válido para autenticação.");
+        return;
+      }
+      
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('shop-screen').style.display = 'block';
+      renderProducts();
+    }
+
+    // Lista de Produtos Tecnológicos Reais (Pesquisados)
+    const products = [
+      { name: "PC Gamer Quantum R7", price: 7899.00, desc: "Ryzen 7, 32GB RAM, RTX 4070. Pronto para o futuro.", img: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600" },
+      { name: "Teclado Mecânico Neon", price: 540.00, desc: "Switches Blue, RGB customizável e resposta instantânea.", img: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=600" },
+      { name: "Monitor UltraWide 144Hz", price: 2150.00, desc: "34 polegadas curvas para imersão total em 4K.", img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600" },
+      { name: "Mouse Pro Script", price: 320.00, desc: "26.000 DPI e construção ultra leve de 55g.", img: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600" },
+      { name: "Headset Cyber Sound", price: 890.00, desc: "Áudio 7.1 surround com cancelamento de ruído ativo.", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600" },
+      { name: "Placa de Vídeo RTX 4090", price: 14200.00, desc: "A placa mais poderosa do mundo para renderização e games.", img: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=600" }
+    ];
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = "";
+      products.forEach(p => {
+        grid.innerHTML += `
+          <div class="card">
+            <img src="${p.img}" class="card-img" alt="${p.name}">
+            <div class="card-body">
+              <div class="card-name">${p.name}</div>
+              <div class="card-desc">${p.desc}</div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="price-tag">R$ ${p.price.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</span>
+                <button class="btn-main" style="width:auto; padding:8px 15px; font-size:0.75rem;" onclick="addCart('${p.name}')">COMPRAR</button>
+              </div>
+            </div>
+          </div>`;
+      });
+    }
+
+    let count = 0;
+    function addCart(productName) {
+      count++;
+      document.getElementById('cart-count').textContent = count;
+      const t = document.getElementById('toast');
+      t.textContent = productName + " ADICIONADO AO SISTEMA";
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+</body>
+</html>
